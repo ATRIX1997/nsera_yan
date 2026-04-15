@@ -1,0 +1,6 @@
+# Copiez vers local.properties (généré par Flutter ; ne pas committer).
+# Ajoutez cette ligne à votre local.properties existant :
+#
+# MAPS_API_KEY=votre_cle_api_maps_android
+#
+# La même clé peut être restreinte (Android apps / SHA-1) dans Google Cloud Console.

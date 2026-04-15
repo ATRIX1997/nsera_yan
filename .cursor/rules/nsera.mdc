@@ -1,0 +1,43 @@
+---
+description: Stack N'Sera (Flutter, NestJS, FastAPI, Supabase/PostGIS) et contraintes d’implémentation
+alwaysApply: true
+---
+
+# N'Sera — règles projet
+
+## Périmètre et qualité
+
+- **Changements minimaux** : ne modifier que le nécessaire à la tâche ; pas de refactor « opportuniste » hors sujet.
+- **Tests** : lors d’un changement sur **l’API NestJS** ou le **service IA FastAPI**, ajouter ou mettre à jour des tests ciblant la **logique métier critique** (services, use cases, calculs, règles d’orchestration) — pas seulement des snapshots superficiels.
+
+## Mobile (`apps/mobile`) — Flutter
+
+- **State** : [Riverpod](https://riverpod.dev/) (pas de state global ad hoc sans justification).
+- **Persistance locale** : [Isar](https://isar.dev/) pour le cache / données offline quand pertinent.
+- **Push** : Firebase Cloud Messaging (FCM) ; configuration plateformes sans clés en dur dans le code source (fichiers natifs + secrets hors repo).
+- **Géolocalisation et geofencing en arrière-plan** : utiliser des **plugins maintenus** adaptés iOS/Android (ex. `geolocator`, combinaison **workmanager** / tâches en arrière-plan et/ou plugin **geofencing** selon les capacités OS) ; respecter permissions, limites batterie et guidelines Apple/Google.
+- **UI** : **Material** et **Cupertino** selon la plateforme ou les choix produit (widgets adaptatifs ou thèmes cohérents).
+
+## API (`services/api`) — NestJS, TypeScript
+
+- **Style** : API **REST** JSON, contrôleurs/modules Nest idiomatiques.
+- **Auth** : **JWT émis / validés via Supabase Auth** (JWKS ou clé publique selon le setup) ; pas de secrets Supabase en dur ; variables d’environnement + validation au démarrage si besoin.
+- **IA** : appels HTTP au **microservice FastAPI** (`services/ai`), URLs et clés via config d’environnement ; timeouts et erreurs explicites côté API.
+
+## IA (`services/ai`) — FastAPI, Python
+
+- Exposer des endpoints REST clairs pour :
+  - **ETA+** : comportement **stub** acceptable au début (réponses factices ou heuristiques simples), structure évolutive.
+  - **Détection d’anomalies** : **stub** au début, même principe.
+  - **Texte contextuel (LLM)** : appels **OpenAI** uniquement **derrière un feature flag** (variable d’environnement ou config), avec chemin sans LLM si flag désactivé.
+- Pas de clés API dans le code ; `OPENAI_API_KEY` et équivalents via `.env` (non versionné).
+
+## Données
+
+- **Source de vérité** : **PostgreSQL** avec **PostGIS** via **Supabase** (requêtes géo, RLS selon modèle produit).
+- **Secrets** : jamais dans le dépôt ; utiliser `.env.example` comme modèle uniquement ; préférer **Supabase Vault / variables déploiement** en prod.
+
+## Rappels transverses
+
+- Cohérence avec les **README** du monorepo et les **`.env.example`** existants.
+- Documenter les nouveaux endpoints ou flags dans le README du service concerné lorsque le comportement change.
